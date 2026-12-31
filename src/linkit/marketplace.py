@@ -37,6 +37,9 @@ class Marketplace:
 
     def publish(self, post: Post) -> list[Match]:
         """Add or update a post, and put each new match in the stack of both sides."""
+        previous = self._posts.get(post.id)
+        if previous and previous.side is not post.side:  # a search rewritten as an offer
+            self._matches = {id: m for id, m in self._matches.items() if not m.involves(post)}
         self._posts[post.id] = post
         pairs = [self._pair(post, outcome) for outcome in self.explain(post) if outcome.matched]
         found = {match.id: match for match in pairs}

@@ -27,14 +27,16 @@ CATEGORY_COLOR = {
     Category.TUTORING: "#B45F06",
     Category.VOLUNTEERING: "#45818E",
     Category.JOB: "#674EA7",
+    Category.OTHER: "#4A5A6A",
 }
 CATEGORY_ICON = {
     Category.HOUSING: ft.Icons.HOME,
-    Category.GEAR: ft.Icons.KITESURFING,
+    Category.GEAR: ft.Icons.BACKPACK,
     Category.CROSSING: ft.Icons.SAILING,
     Category.TUTORING: ft.Icons.SCHOOL,
     Category.VOLUNTEERING: ft.Icons.AGRICULTURE,
     Category.JOB: ft.Icons.WORK,
+    Category.OTHER: ft.Icons.CATEGORY,
 }
 OWN_LABEL = {Side.SEARCH: "Your search", Side.OFFER: "Your offer"}
 OTHER_LABEL = {Side.SEARCH: "is looking for", Side.OFFER: "offers"}

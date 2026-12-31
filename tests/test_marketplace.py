@@ -72,6 +72,15 @@ def test_editing_removes_untouched_matches_but_keeps_conversations(market):
     assert market.publish(SEARCH) == [untouched]
 
 
+def test_a_search_rewritten_as_an_offer_starts_again(market):
+    [match] = market.matches(SEARCH, Decision.PENDING)
+    market.send(match, SEARCH, "Hello")
+    rewritten = replace(SEARCH, side=Side.OFFER)
+    assert market.publish(rewritten) == []
+    assert market.conversations(rewritten) == []
+    assert market.conversations(offer(1)) == []
+
+
 def test_a_refused_match_does_not_come_back(market):
     [match] = market.matches(SEARCH, Decision.PENDING)
     market.decide(match, SEARCH, Decision.REJECTED)

@@ -89,7 +89,7 @@ def _posts(app: App, side: Side) -> ft.Control:
         [
             *cards,
             ft.Row(
-                [primary_button(f"New {verb}", lambda: app.open_form(side), ft.Icons.ADD)],
+                [primary_button(f"New {verb}", lambda: app.open_composer(side), ft.Icons.ADD)],
                 alignment=ft.MainAxisAlignment.CENTER,
             ),
         ],

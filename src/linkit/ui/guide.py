@@ -9,11 +9,12 @@ import flet as ft
 from ..domain.models import Post, Side
 from ..matching.engine import Outcome, Stage
 from . import theme
-from .widgets import counter, primary_button, text
+from .widgets import counter, primary_button, text, understood
 
 if TYPE_CHECKING:
     from .app import App
 
+WRITING = ("Your words", "Free text is turned into criteria, in English or in French.")
 STEPS = {
     Stage.CONSTRAINTS: ("Hard constraints", "Place, dates and price. Costs nothing to compute."),
     Stage.SIMILARITY: ("Text similarity", "Each text becomes a vector, close vectors are kept."),
@@ -112,7 +113,8 @@ def _tour(app: App) -> ft.Control:
 
 
 def _funnel_hint() -> ft.Control:
-    lines = [_stage_line(number, *STEPS[stage]) for number, stage in enumerate(STEPS, 1)]
+    steps = [WRITING, *STEPS.values()]
+    lines = [_stage_line(number, *step) for number, step in enumerate(steps, 1)]
     return _section(
         "How a match is found",
         [
@@ -139,11 +141,14 @@ def _funnel(app: App, post: Post) -> ft.Control:
     singular, plural = ("offer", "offers") if post.side is Side.SEARCH else ("search", "searches")
     kinds = singular if total == 1 else plural
     controls: list[ft.Control] = [
+        text(f"“{post.text}”", 13, italic=True),
+        text("Understood from these words", 14, bold=True),
+        ft.Row([ft.Container(line, width=270) for line in understood(post)], wrap=True, spacing=8),
         text(
             f"{total} “{post.category}” {kinds} compared with “{post.title}”.",
             13,
             theme.MUTED,
-        )
+        ),
     ]
     for stage, (title, detail) in STEPS.items():
         controls.append(_stage_result(stage, title, detail, outcomes))

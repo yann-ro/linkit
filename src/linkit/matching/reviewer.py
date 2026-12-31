@@ -9,8 +9,8 @@ from __future__ import annotations
 from typing import Protocol
 
 from ..domain.models import Post, Review
+from ..language.words import tokens
 from .constraints import Check, Status
-from .embedding import tokens
 
 
 class Reviewer(Protocol):

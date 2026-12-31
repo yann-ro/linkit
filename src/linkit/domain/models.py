@@ -23,6 +23,10 @@ class Category(StrEnum):
     TUTORING = "Tutoring"
     VOLUNTEERING = "Volunteering"
     JOB = "Small job"
+    OTHER = "Other"  # not recognised: compared with everything
+
+    def accepts(self, other: Category) -> bool:
+        return self is other or Category.OTHER in (self, other)
 
     @property
     def has_price(self) -> bool:

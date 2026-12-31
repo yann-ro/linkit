@@ -16,8 +16,3 @@ def month_start(offset: int, today: date | None = None) -> date:
 def month_end(offset: int, today: date | None = None) -> date:
     first = month_start(offset, today)
     return first.replace(day=monthrange(first.year, first.month)[1])
-
-
-def period(first: int, last: int) -> dict[str, date]:
-    """``start`` and ``end`` constraints covering whole months."""
-    return {"start": month_start(first), "end": month_end(last)}

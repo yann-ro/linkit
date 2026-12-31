@@ -7,7 +7,7 @@ from collections.abc import Callable
 import flet as ft
 
 from .. import demo
-from ..domain.models import Post, Side
+from ..domain.models import Constraints, Post, Side
 from . import theme
 
 
@@ -179,6 +179,16 @@ def author_line(post: Post) -> ft.Row:
     )
 
 
+def period(constraints: Constraints) -> str:
+    start, end = constraints.start, constraints.end
+    if start and end:
+        same_month = (start.year, start.month) == (end.year, end.month)
+        return f"{end:%b %Y}" if same_month else f"{start:%b} to {end:%b %Y}"
+    if start:
+        return f"from {start:%b %Y}"
+    return f"until {end:%b %Y}" if end else ""
+
+
 def constraints_line(post: Post) -> str:
     """The hard constraints in one short line."""
     c = post.constraints
@@ -187,9 +197,31 @@ def constraints_line(post: Post) -> str:
         parts.append("remote or shipping OK")
     if c.price is not None:
         parts.append(f"€{c.price}")
-    if c.start and c.end:
-        parts.append(f"{c.start:%b} to {c.end:%b %Y}")
+    if when := period(c):
+        parts.append(when)
     return " · ".join(parts)
+
+
+def understood(post: Post) -> list[ft.Control]:
+    """What the interpreter found in the words of the person."""
+    limits = post.constraints
+    place = limits.place or "Anywhere"
+    if limits.place and limits.radius_km:
+        place += f", within {limits.radius_km} km"
+    if limits.remote:
+        place += ", remote or shipping OK"
+    money = None if limits.price is None else "Free" if limits.price == 0 else f"€{limits.price}"
+    if money and limits.price and post.side is Side.SEARCH:
+        money = f"up to {money}"
+    lines = [
+        (theme.SIDE_ICON[post.side], theme.OWN_LABEL[post.side]),
+        (theme.CATEGORY_ICON[post.category], post.category.value),
+        (ft.Icons.PLACE_OUTLINED, place),
+        (ft.Icons.CALENDAR_MONTH, period(limits) or "Any time"),
+        (ft.Icons.EURO, money or "No price given"),
+        *((ft.Icons.FAVORITE_BORDER, f"Nice to have: {wish}") for wish in post.wishes),
+    ]
+    return [point(icon, theme.MUTED, line) for icon, line in lines]
 
 
 def tab_bar(

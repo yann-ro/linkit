@@ -1,11 +1,14 @@
-"""Fictional people and posts used by the demonstrator."""
+"""Fictional people and posts used by the demonstrator.
+
+The posts are only texts: they go through the same interpreter as those of the visitors.
+"""
 
 from __future__ import annotations
 
-from unicodedata import normalize
-
-from .domain.models import Category, Constraints, Decision, Post, Side
-from .domain.periods import period
+from .domain.models import Decision, Post, Side
+from .domain.periods import month_start
+from .language.interpreter import Interpreter, RuleInterpreter, write_post
+from .language.words import plain
 from .marketplace import Marketplace
 
 ALEX = "Alex"
@@ -17,315 +20,109 @@ CROSSING_SEARCH = "alex-crossing"
 
 
 def avatar(user: str) -> str:
-    """Path of the portrait of a fictional person, whose name may have accents."""
-    ascii_name = normalize("NFD", user.lower()).encode("ascii", "ignore").decode()
-    return f"avatars/{ascii_name}.svg"
+    """Path of the portrait of a fictional person."""
+    return f"avatars/{plain(user)}.svg"
 
 
-def _search(
-    id: str, author: str, category: Category, title: str, text: str, *wishes: str, **c
-) -> Post:
-    return Post(id, author, Side.SEARCH, category, title, text, Constraints(**c), wishes)
+def _month(offset: int) -> str:
+    """Name of a coming month, so that the texts never look outdated."""
+    return f"{month_start(offset):%B}"
 
 
-def _offer(
-    id: str, author: str, category: Category, title: str, text: str, *wishes: str, photo: str, **c
-) -> Post:
-    photo = f"offers/{photo}.svg"
-    return Post(id, author, Side.OFFER, category, title, text, Constraints(**c), wishes, photo)
-
-
-def _posts() -> list[Post]:
-    housing, gear, tutoring = Category.HOUSING, Category.GEAR, Category.TUTORING
-    volunteering, job = Category.VOLUNTEERING, Category.JOB
+def _searches() -> list[tuple[str, str, str]]:
+    """Id, author and text."""
     return [
-        # Alex, the default user: the three searches of the original mock-ups, and two offers.
-        _search(
-            SUBLET_SEARCH,
-            ALEX,
-            housing,
-            "Sublet in Paris",
-            "Looking for a sublet for 1 to 2 months, around €500 a month, close to central Paris.",
-            "furnished",
-            "quiet",
-            place="Paris",
-            radius_km=10,
-            price=550,
-            **period(1, 2),
-        ),
-        _search(
-            KITE_SEARCH,
-            ALEX,
-            gear,
-            "Kitesurf wing",
-            "Looking for a kitesurf wing in good condition, not too old. Pick-up or shipping.",
-            "pump",
-            "recent",
-            place="Nantes",
-            radius_km=80,
-            remote=True,
-            price=700,
-        ),
-        _search(
-            CROSSING_SEARCH,
-            ALEX,
-            Category.CROSSING,
-            "Transatlantic crossing",
-            "I am volunteering for a while and want to travel slowly. Any transatlantic crossing, "
-            "in any direction, would interest me a lot!",
-            "beginner",
-            radius_km=50,
-            price=600,
-            **period(0, 5),
-        ),
-        _offer(
-            "alex-maths",
-            ALEX,
-            tutoring,
-            "Maths tutor",
-            "Engineer giving maths and physics lessons, middle school to high school. Patient, "
-            "at home or by video call.",
-            photo="maths",
-            place="Paris",
-            radius_km=15,
-            remote=True,
-            price=25,
-        ),
-        _offer(
-            "alex-bike",
-            ALEX,
-            gear,
-            "City bike",
-            "Solid city bike with lights and lock, serviced this year.",
-            photo="bike",
-            place="Paris",
-            radius_km=10,
-            price=120,
-        ),
+        # The three searches of the original mock-ups
+        (SUBLET_SEARCH, ALEX,
+         f"Looking for a sublet in Paris from {_month(1)} to {_month(2)}, around €500 a month, "
+         "within 10 km of the centre. Furnished and quiet if possible."),
+        (KITE_SEARCH, ALEX,
+         "Looking for a kitesurf wing in good condition, recent, with its pump. I can pick it up "
+         "within 80 km of Nantes, shipping is fine too. Budget 700 €."),
+        (CROSSING_SEARCH, ALEX,
+         "I am looking for a transatlantic crossing, in any direction. I am a beginner, I travel "
+         "slowly and I can pay up to €600 for the food."),
+        ("lou-bike", "Lou",
+         "Searching for a city bike with lights to ride to work, around Montreuil, 150 € max."),
+        ("sofia-maths", "Sofia",
+         "I need maths lessons for my son, who is in middle school in Versailles. Someone patient. "
+         "Video call is fine. Up to €30 an hour."),
+        ("karim-maths", "Karim",
+         "Je cherche des cours de maths et physique pour préparer le bac, à Paris, le week-end. "
+         "28 € de l'heure maximum."),
+        ("jade-piano", "Jade",
+         "Looking for a piano teacher in Paris. I am an adult beginner. Budget 35 €."),
+        ("ana-farm", "Ana",
+         f"I want to volunteer on a farm in {_month(3)}, anywhere. I am motivated, I like "
+         "gardening, and I need my meals."),
+        ("noe-job", "Noé",
+         "Looking for a weekend job as a waiter in Lyon. I have experience."),
+    ]  # fmt: skip
+
+
+def _offers() -> list[tuple[str, str, str, str]]:
+    """Id, author, picture and text."""
+    return [
+        ("alex-maths", ALEX, "maths",
+         "I offer maths and physics lessons, middle school to high school. Patient engineer, in "
+         "Paris or by video call. €25 an hour."),
+        ("alex-bike", ALEX, "bike",
+         "I sell my city bike with lights and lock, serviced this year. Paris, €120."),
         # Housing
-        _offer(
-            "lea-room",
-            "Léa",
-            housing,
-            "Furnished room near Bastille",
-            "Quiet furnished room in a shared flat, sublet while I am abroad.",
-            photo="room-bastille",
-            place="Paris",
-            price=520,
-            **period(1, 2),
-        ),
-        _offer(
-            "tom-studio",
-            "Tom",
-            housing,
-            "Studio in Montreuil",
-            "Small furnished studio, 5 minutes from metro line 9.",
-            "non smoker",
-            photo="studio-montreuil",
-            place="Montreuil",
-            price=490,
-            **period(0, 3),
-        ),
-        _offer(
-            "ines-flat",
-            "Inès",
-            housing,
-            "Flat share, Paris 11",
-            "Room in a lively flat share, furnished, two flatmates.",
-            photo="flat-share",
-            place="Paris",
-            price=450,
-            **period(2, 6),
-        ),
-        _offer(
-            "hugo-loft",
-            "Hugo",
-            housing,
-            "Loft in the Marais",
-            "Furnished and quiet apartment, sublet by the month.",
-            photo="loft",
-            place="Paris",
-            price=1400,
-            **period(0, 4),
-        ),
-        _offer(
-            "maya-room",
-            "Maya",
-            housing,
-            "Room in Versailles",
-            "Quiet furnished room with a garden, near the train to Paris.",
-            photo="room-garden",
-            place="Versailles",
-            radius_km=0,
-            price=480,
-            **period(1, 3),
-        ),
-        _offer(
-            "paul-studio",
-            "Paul",
-            housing,
-            "Summer studio",
-            "Furnished studio, quiet street, available for the season only.",
-            photo="studio-summer",
-            place="Paris",
-            price=530,
-            **period(7, 8),
-        ),
+        ("lea-room", "Léa", "room-bastille",
+         f"I rent out a quiet furnished room near Bastille while I am abroad, from {_month(1)} to "
+         f"{_month(2)}. €520 a month."),
+        ("tom-studio", "Tom", "studio-montreuil",
+         f"Je propose un studio meublé à Montreuil, à 5 minutes du métro, de {_month(0)} à "
+         f"{_month(3)}. 490 € par mois."),
+        ("ines-flat", "Inès", "flat-share",
+         f"Offering a furnished room in a lively flat share, Paris, from {_month(2)} to "
+         f"{_month(6)}. €450."),
+        ("hugo-loft", "Hugo", "loft",
+         f"I rent out my loft in the Marais, furnished and quiet, from {_month(0)} to "
+         f"{_month(4)}. €1400 a month."),
+        ("maya-room", "Maya", "room-garden",
+         f"I offer a quiet furnished room with a garden in Versailles, from {_month(1)} to "
+         f"{_month(3)}. €480."),
+        ("paul-studio", "Paul", "studio-summer",
+         f"Offering a furnished studio in Paris, quiet street, from {_month(7)} to {_month(8)}. "
+         "€530 a month."),
         # Gear
-        _offer(
-            KITE_OFFER,
-            "Léo",
-            gear,
-            "Kitesurf wing 7 m²",
-            "Recent kitesurf wing, used twice. Comes with its pump. Can be shipped.",
-            photo="kite-7",
-            place="Marseille",
-            remote=True,
-            price=650,
-        ),
-        _offer(
-            "sam-kite",
-            "Sam",
-            gear,
-            "Kite 9 m², last season",
-            "Kite wing with one small repair, bag and pump included.",
-            photo="kite-9",
-            place="La Rochelle",
-            radius_km=150,
-            price=480,
-        ),
-        _offer(
-            "zoe-kite",
-            "Zoé",
-            gear,
-            "Complete kitesurf set",
-            "Kitesurf wing, bar and board. I would rather sell everything together.",
-            photo="kite-set",
-            place="Montpellier",
-            remote=True,
-            price=700,
-        ),
-        _offer(
-            "max-kite",
-            "Max",
-            gear,
-            "New kitesurf wing",
-            "Brand new kitesurf wing with pump, never opened.",
-            photo="kite-new",
-            place="Nantes",
-            price=900,
-        ),
-        _offer(
-            "eva-kite",
-            "Eva",
-            gear,
-            "Kitesurf wing 12 m²",
-            "Light wind kitesurf wing. Pick-up only.",
-            photo="kite-12",
-            place="Lisbon",
-            price=400,
-        ),
-        _offer(
-            "ben-tent",
-            "Ben",
-            gear,
-            "Two-person tent",
-            "Hiking tent, waterproof, used for one summer.",
-            photo="tent",
-            place="Nantes",
-            price=90,
-        ),
-        _search(
-            "lou-bike",
-            "Lou",
-            gear,
-            "City bike for commuting",
-            "Searching for a simple city bike to ride to work.",
-            "lights",
-            place="Montreuil",
-            radius_km=10,
-            price=150,
-        ),
-        # Tutoring
-        _search(
-            "sofia-maths",
-            "Sofia",
-            tutoring,
-            "Maths lessons for my son",
-            "My son is in middle school and struggles with maths. One lesson a week.",
-            "patient",
-            place="Versailles",
-            radius_km=5,
-            remote=True,
-            price=30,
-        ),
-        _search(
-            "karim-maths",
-            "Karim",
-            tutoring,
-            "Help with maths and physics",
-            "Preparing my high school exam, I need maths and physics lessons.",
-            "weekend",
-            place="Paris",
-            price=28,
-        ),
-        _search(
-            "jade-piano",
-            "Jade",
-            tutoring,
-            "Piano teacher",
-            "Beginner adult looking for piano lessons.",
-            place="Paris",
-            price=35,
-        ),
-        # Volunteering and small jobs, to explore with other people
-        _offer(
-            "farm",
-            "Marc",
-            volunteering,
-            "Help on an organic farm",
-            "Bed and meals in exchange for a few hours of gardening a day.",
-            "motivated",
-            photo="farm",
-            place="Bordeaux",
-            **period(2, 7),
-        ),
-        _search(
-            "ana-farm",
-            "Ana",
-            volunteering,
-            "Volunteering in the countryside",
-            "Motivated traveller, happy to help on a farm or with gardening.",
-            "meals",
-            radius_km=50,
-            **period(3, 4),
-        ),
-        _offer(
-            "cafe",
-            "Rosa",
-            job,
-            "Weekend waiter",
-            "Café looking for someone to serve on Saturdays and Sundays.",
-            photo="cafe",
-            place="Lyon",
-            **period(0, 6),
-        ),
-        _search(
-            "noe-job",
-            "Noé",
-            job,
-            "Weekend job",
-            "Student with experience as a waiter, free on Saturdays and Sundays.",
-            place="Lyon",
-            radius_km=10,
-            **period(0, 5),
-        ),
-    ]
+        (KITE_OFFER, "Léo", "kite-7",
+         "I sell a kitesurf wing 7 m², recent, used twice, with its pump. I am in Marseille and I "
+         "can ship it. €650."),
+        ("sam-kite", "Sam", "kite-9",
+         "Je vends une aile de kitesurf 9 m², avec sa pompe et une petite réparation. La Rochelle, "
+         "je peux me déplacer dans un rayon de 150 km. 480 €."),
+        ("zoe-kite", "Zoé", "kite-set",
+         "I sell a complete kitesurf set: wing, bar and board. Montpellier, shipping is possible. "
+         "€700."),
+        ("max-kite", "Max", "kite-new",
+         "I sell a new kitesurf wing with pump, never opened. Nantes, €900."),
+        ("eva-kite", "Eva", "kite-12",
+         "I sell a kitesurf wing 12 m² for light wind. Lisbon, pick-up only. €400."),
+        ("ben-tent", "Ben", "tent",
+         "I sell a two-person hiking tent, waterproof. Nantes, €90."),
+        # Volunteering and small jobs
+        ("farm", "Marc", "farm",
+         f"I offer a bed and meals on my farm near Bordeaux, for a few hours of gardening a day, "
+         f"from {_month(2)} to {_month(7)}."),
+        ("cafe", "Rosa", "cafe",
+         "I offer a weekend job as a waiter in my café in Lyon, on Saturdays and Sundays."),
+    ]  # fmt: skip
 
 
-def build_marketplace() -> Marketplace:
-    """A marketplace where life has already started: one match is saved and discussed."""
-    market = Marketplace(posts=_posts())
+def _offer(interpreter: Interpreter, id: str, author: str, picture: str, text: str) -> Post:
+    return write_post(interpreter, id, author, text, Side.OFFER, f"offers/{picture}.svg")
+
+
+def build_marketplace(interpreter: Interpreter | None = None) -> Marketplace:
+    """A marketplace where life has already started: Léo has written to Alex."""
+    interpreter = interpreter or RuleInterpreter()
+    searches = [write_post(interpreter, *search, Side.SEARCH) for search in _searches()]
+    offers = [_offer(interpreter, *offer) for offer in _offers()]
+    market = Marketplace(posts=[*searches, *offers])
+
     leo, kite = market.get(KITE_OFFER), market.get(KITE_SEARCH)
     match = next(m for m in market.matches(kite, Decision.PENDING) if m.offer is leo)
     market.send(match, leo, "Hi! My wing seems to be what you are looking for.")
@@ -335,16 +132,11 @@ def build_marketplace() -> Marketplace:
 def nina_crossing() -> Post:
     """The post that wakes up Alex's waiting search."""
     return _offer(
+        RuleInterpreter(),
         "nina-crossing",
         NINA,
-        Category.CROSSING,
-        "Crew for a transatlantic crossing",
-        "Sailing from the Canary Islands to Martinique on a 12 m sailboat. Beginner welcome, "
-        "we share the food costs.",
-        "motivated",
-        photo="sailboat",
-        place="Las Palmas",
-        radius_km=0,
-        price=400,
-        **period(1, 2),
+        "sailboat",
+        "I offer a transatlantic crossing, as crew on my 12 m sailboat, from the Canary "
+        f"Islands to Martinique, from {_month(1)} to {_month(2)}. Beginner welcome, €400 for "
+        "the food.",
     )

@@ -98,7 +98,7 @@ def _post_header(app: App, post: Post) -> ft.Control:
                 ft.IconButton(
                     ft.Icons.EDIT_OUTLINED,
                     tooltip="Edit",
-                    on_click=lambda: app.open_form(post.side, post),
+                    on_click=lambda: app.open_composer(post.side, post),
                 ),
                 ft.IconButton(
                     ft.Icons.HELP_OUTLINE,

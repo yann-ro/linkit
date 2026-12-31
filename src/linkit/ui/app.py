@@ -8,8 +8,9 @@ import flet as ft
 
 from .. import demo
 from ..domain.models import Decision, Match, Post, Side
+from ..language.interpreter import Interpreter, RuleInterpreter
 from . import theme
-from .form import form_screen
+from .composer import composer_screen
 from .guide import guide_panel
 from .home import home_screen
 from .post_space import Section, post_screen
@@ -25,7 +26,7 @@ class State:
     section: Section = Section.DISCOVER
     details: bool = False
     chat: Match | None = None
-    form: tuple[Side, Post | None] | None = None
+    composer: tuple[Side, Post | None] | None = None
     guide: bool = False  # only used when the guide does not fit next to the phone
 
 
@@ -36,6 +37,7 @@ class App:
         self.state = State()
         self.wide = True
         self.photo_picker = ft.FilePicker()
+        self.interpreter: Interpreter = RuleInterpreter()
 
     def start(self) -> None:
         page = self.page
@@ -94,8 +96,8 @@ class App:
         )
 
     def _screen(self) -> ft.Control:
-        if self.state.form:
-            return form_screen(self, *self.state.form)
+        if self.state.composer:
+            return composer_screen(self, *self.state.composer)
         if post := self.current_post:
             return post_screen(self, post)
         return home_screen(self)
@@ -119,7 +121,7 @@ class App:
             section=section,
             details=False,
             chat=None,
-            form=None,
+            composer=None,
             guide=False,
         )
 
@@ -137,14 +139,18 @@ class App:
 
     def switch_user(self, user: str) -> None:
         self._go(
-            user=user, side=self.market.posts_of(user)[0].side, post_id=None, chat=None, form=None
+            user=user,
+            side=self.market.posts_of(user)[0].side,
+            post_id=None,
+            chat=None,
+            composer=None,
         )
 
-    def open_form(self, side: Side, post: Post | None = None) -> None:
-        self._go(form=(side, post))
+    def open_composer(self, side: Side, post: Post | None = None) -> None:
+        self._go(composer=(side, post))
 
-    def close_form(self) -> None:
-        self._go(form=None)
+    def close_composer(self) -> None:
+        self._go(composer=None)
 
     # Actions on posts and matches
 

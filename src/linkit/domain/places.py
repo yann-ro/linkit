@@ -1,4 +1,4 @@
-"""The few places the demonstrator knows, and the distance between them."""
+"""The places the demonstrator knows, and the distance between them."""
 
 from math import asin, cos, radians, sin, sqrt
 
@@ -15,6 +15,51 @@ PLACES: dict[str, tuple[float, float]] = {
     "Montpellier": (43.611, 3.877),
     "Lisbon": (38.722, -9.139),
     "Las Palmas": (28.124, -15.436),
+    "Toulouse": (43.605, 1.444),
+    "Nice": (43.703, 7.266),
+    "Strasbourg": (48.573, 7.752),
+    "Rennes": (48.117, -1.678),
+    "Grenoble": (45.188, 5.724),
+    "Brest": (48.390, -4.486),
+    "Biarritz": (43.483, -1.559),
+    "Annecy": (45.899, 6.129),
+    "Dijon": (47.322, 5.041),
+    "Tours": (47.394, 0.685),
+    "Angers": (47.478, -0.563),
+    "Rouen": (49.443, 1.099),
+    "Caen": (49.183, -0.371),
+    "Le Havre": (49.494, 0.108),
+    "Reims": (49.258, 4.032),
+    "Saint-Malo": (48.649, -2.026),
+    "Perpignan": (42.689, 2.895),
+    "Avignon": (43.949, 4.806),
+    "Toulon": (43.125, 5.931),
+    "London": (51.507, -0.128),
+    "Brussels": (50.850, 4.352),
+    "Geneva": (46.204, 6.143),
+    "Barcelona": (41.387, 2.169),
+    "Madrid": (40.417, -3.704),
+    "Porto": (41.158, -8.629),
+    "Berlin": (52.520, 13.405),
+    "Amsterdam": (52.368, 4.904),
+    "Tarifa": (36.014, -5.604),
+    "Fort-de-France": (14.616, -61.059),
+}
+
+# Other names, without accents.
+ALIASES = {
+    "canary islands": "Las Palmas",
+    "canaries": "Las Palmas",
+    "lisbonne": "Lisbon",
+    "londres": "London",
+    "bruxelles": "Brussels",
+    "geneve": "Geneva",
+    "barcelone": "Barcelona",
+    "martinique": "Fort-de-France",
+    "saint malo": "Saint-Malo",
+    "bastille": "Paris",
+    "marais": "Paris",
+    "montmartre": "Paris",
 }
 
 

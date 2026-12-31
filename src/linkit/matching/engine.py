@@ -57,7 +57,7 @@ class MatchingEngine:
         return [
             self._evaluate(post, other)
             for other in others
-            if other.category is post.category
+            if other.category.accepts(post.category)
             and other.side is post.side.opposite
             and other.author != post.author
         ]
