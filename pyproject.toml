@@ -1,0 +1,37 @@
+[project]
+name = "linkit"
+version = "0.1.0"
+description = "Demonstrator of linkit: post what you search or offer, get matched automatically."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["flet>=1.2.3,<2"]
+
+[dependency-groups]
+dev = [
+    "flet-cli>=1.2.3,<2",
+    "flet-web>=1.2.3,<2",
+    "pytest>=8",
+    "ruff>=0.14",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.flet]
+org = "io.github.yann-ro"
+product = "linkit"
+
+# GitHub Pages only serves files, so a "path" URL would give a 404 on reload.
+[tool.flet.web]
+route_url_strategy = "hash"
+
+[tool.flet.app]
+path = "src"

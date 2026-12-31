@@ -1,0 +1,152 @@
+"""Small building blocks shared by the screens. They know nothing about the application."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import flet as ft
+
+from ..domain.models import Post
+from . import theme
+
+
+def text(
+    value: str, size: int = 14, color: str = theme.INK, bold: bool = False, **props
+) -> ft.Text:
+    weight = ft.FontWeight.W_600 if bold else None
+    return ft.Text(value, size=size, color=color, weight=weight, **props)
+
+
+def clipped(value: str, lines: int, **props) -> ft.Text:
+    return text(value, max_lines=lines, overflow=ft.TextOverflow.ELLIPSIS, **props)
+
+
+def counter(value: int, color: str = theme.REJECT) -> ft.Container:
+    return ft.Container(
+        text(str(value), 12, theme.SURFACE, bold=True),
+        bgcolor=color,
+        border_radius=12,
+        padding=ft.Padding.symmetric(horizontal=8, vertical=2),
+        visible=value > 0,
+    )
+
+
+def point(icon: ft.IconData, color: str, value: str) -> ft.Row:
+    """One line of a list, with an icon as bullet."""
+    return ft.Row(
+        [ft.Icon(icon, color=color, size=18), text(value, 13, expand=True)],
+        spacing=8,
+        vertical_alignment=ft.CrossAxisAlignment.START,
+    )
+
+
+def fit(value: str) -> ft.Row:
+    return point(ft.Icons.CHECK, theme.ACCEPT, value)
+
+
+def gap(value: str) -> ft.Row:
+    return point(ft.Icons.HELP_OUTLINE, theme.WARNING, value)
+
+
+def notice(
+    title: str, lines: list[str], icon: ft.IconData = ft.Icons.LIGHTBULB_OUTLINE
+) -> ft.Container:
+    return ft.Container(
+        ft.Row(
+            [
+                ft.Icon(icon, color=theme.WARNING, size=20),
+                ft.Column(
+                    [text(title, 13, bold=True), *(text(line, 13) for line in lines)],
+                    spacing=4,
+                    expand=True,
+                ),
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.START,
+        ),
+        bgcolor="#FFF4E0",
+        border_radius=12,
+        padding=12,
+    )
+
+
+def empty(icon: ft.IconData, title: str, detail: str) -> ft.Container:
+    return ft.Container(
+        ft.Column(
+            [
+                ft.Icon(icon, size=44, color=theme.MUTED),
+                text(title, 16, bold=True, text_align=ft.TextAlign.CENTER),
+                text(detail, 13, theme.MUTED, text_align=ft.TextAlign.CENTER),
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=8,
+        ),
+        padding=ft.Padding.symmetric(horizontal=24, vertical=40),
+        alignment=ft.Alignment.CENTER,
+    )
+
+
+def primary_button(label: str, on_click: Callable, icon: ft.IconData | None = None) -> ft.Button:
+    return ft.Button(label, icon=icon, on_click=on_click, bgcolor=theme.BRAND, color=theme.INK)
+
+
+def round_button(icon: ft.IconData, color: str, tooltip: str, on_click: Callable) -> ft.IconButton:
+    return ft.IconButton(
+        icon,
+        icon_color=theme.SURFACE,
+        bgcolor=color,
+        icon_size=26,
+        tooltip=tooltip,
+        on_click=on_click,
+    )
+
+
+def constraints_line(post: Post) -> str:
+    """The hard constraints in one short line."""
+    c = post.constraints
+    parts = [c.place or "Anywhere"]
+    if c.remote:
+        parts.append("remote or shipping OK")
+    if c.price is not None:
+        parts.append(f"€{c.price}")
+    if c.start and c.end:
+        parts.append(f"{c.start:%b} to {c.end:%b %Y}")
+    return " · ".join(parts)
+
+
+def tab_bar(
+    tabs: list[tuple[str, ft.IconData, int]], selected: int, on_select: Callable[[int], None]
+) -> ft.Container:
+    """Bottom navigation: a label, an icon and a counter for each tab."""
+
+    def tab(index: int, label: str, icon: ft.IconData, count: int) -> ft.Container:
+        active = index == selected
+        return ft.Container(
+            ft.Column(
+                [
+                    ft.Row(
+                        [
+                            ft.Icon(icon, size=22, color=theme.INK if active else theme.MUTED),
+                            counter(count),
+                        ],
+                        alignment=ft.MainAxisAlignment.CENTER,
+                        spacing=4,
+                        height=24,
+                    ),
+                    text(label, 12, theme.INK if active else theme.MUTED, bold=active),
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=2,
+                tight=True,
+            ),
+            bgcolor=theme.SOFT if active else None,
+            border_radius=12,
+            padding=8,
+            expand=True,
+            on_click=lambda: on_select(index),
+        )
+
+    return ft.Container(
+        ft.Row([tab(i, *content) for i, content in enumerate(tabs)], spacing=4),
+        padding=8,
+        border=ft.Border.only(top=ft.BorderSide(1, theme.LINE)),
+    )
