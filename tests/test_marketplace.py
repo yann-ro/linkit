@@ -1,4 +1,5 @@
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -107,3 +108,14 @@ def test_demo_story():
     assert waiting(demo.CROSSING_SEARCH) == 0
     market.publish(demo.nina_crossing())
     assert waiting(demo.CROSSING_SEARCH) == 1
+
+
+def test_demo_offers_have_a_picture_and_searches_do_not():
+    market = demo.build_marketplace()
+    assets = Path(__file__).parent.parent / "src" / "assets"
+    posts = [post for user in market.users for post in market.posts_of(user)]
+    for post in [*posts, demo.nina_crossing()]:
+        if post.side is Side.OFFER:
+            assert (assets / post.photo).is_file(), post.id
+        else:
+            assert post.photo is None, post.id

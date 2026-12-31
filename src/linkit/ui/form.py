@@ -74,6 +74,10 @@ class _PostForm:
             value=", ".join(post.wishes) if post else "",
         )
 
+        self.photo = post.photo if post else None
+        self.photo_area = ft.Column(visible=not searching, spacing=8)
+        self._draw_photo()
+
     def build(self) -> ft.Control:
         noun = "search" if self.side is Side.SEARCH else "offer"
         heading = f"Edit your {noun}" if self.post else f"New {noun}"
@@ -93,6 +97,7 @@ class _PostForm:
                         ft.Row([self.category], margin=ft.Margin.only(top=8)),
                         self.title,
                         self.text,
+                        self.photo_area,
                         text("Hard constraints", 15, bold=True),
                         text("A post that breaks one of these is never shown.", 12, theme.MUTED),
                         ft.Row([self.place, self.radius]),
@@ -129,6 +134,42 @@ class _PostForm:
             ],
         )
 
+    def _draw_photo(self) -> None:
+        """Preview of the picture, and the buttons to choose or remove it."""
+        # The browser only opens its file dialog from an action declared on the button.
+        self.app.photo_picker.on_result = self._photo_picked
+        choose = ft.OutlinedButton(
+            "Change the photo" if self.photo else "Add a photo",
+            icon=ft.Icons.ADD_A_PHOTO_OUTLINED,
+            action=ft.PickFiles(
+                self.app.photo_picker, file_type=ft.FilePickerFileType.IMAGE, with_data=True
+            ),
+        )
+        controls: list[ft.Control] = [ft.Row([choose])]
+        if self.photo:
+            preview = ft.Image(
+                self.photo,
+                height=150,
+                fit=ft.BoxFit.COVER,
+                border_radius=12,
+                error_content=text("This file cannot be shown as a picture.", 13, theme.REJECT),
+            )
+            controls[0].controls.append(ft.TextButton("Remove", on_click=self._remove_photo))
+            controls.insert(0, preview)
+        self.photo_area.controls = controls
+        self.photo_area.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
+
+    def _photo_picked(self, event: ft.FilePickerResultEvent) -> None:
+        if event.files and event.files[0].bytes:
+            self.photo = event.files[0].bytes
+            self._draw_photo()
+            self.photo_area.update()
+
+    def _remove_photo(self) -> None:
+        self.photo = None
+        self._draw_photo()
+        self.photo_area.update()
+
     def _category_changed(self) -> None:
         self.price.visible = Category(self.category.value).has_price
         self.price.update()
@@ -146,6 +187,7 @@ class _PostForm:
                 text=self.text.value.strip(),
                 constraints=self._constraints(),
                 wishes=tuple(w.strip() for w in self.wishes.value.split(",") if w.strip()),
+                photo=self.photo,
             )
         )
 

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import flet as ft
 
-from ..domain.models import Decision, Match, Post
+from ..domain.models import Decision, Match, Post, Side
 from . import theme
 from .widgets import (
     clipped,
@@ -16,9 +16,12 @@ from .widgets import (
     fit,
     gap,
     notice,
+    photo,
     round_button,
+    side_label,
     tab_bar,
     text,
+    thumbnail,
 )
 
 if TYPE_CHECKING:
@@ -81,6 +84,7 @@ def _post_header(app: App, post: Post) -> ft.Control:
         ft.Row(
             [
                 ft.IconButton(ft.Icons.ARROW_BACK, tooltip="Back", on_click=app.close_post),
+                thumbnail(post, 40),
                 ft.Column(
                     [
                         clipped(post.title, 1, size=16, bold=True),
@@ -88,6 +92,7 @@ def _post_header(app: App, post: Post) -> ft.Control:
                     ],
                     spacing=0,
                     expand=True,
+                    margin=ft.Margin.only(left=10),
                 ),
                 ft.IconButton(
                     ft.Icons.EDIT_OUTLINED,
@@ -183,23 +188,13 @@ def _swipe_hint(color: str, icon: ft.IconData, alignment: ft.Alignment) -> ft.Co
 
 def _match_card(app: App, post: Post, match: Match) -> ft.Control:
     other = match.post_on(post.side.opposite)
-    color = theme.CATEGORY_COLOR[other.category]
     interested = match.decisions[other.side] is Decision.SAVED
     details = app.state.details
 
-    picture = ft.Container(
+    top = ft.Container(
         ft.Stack(
             [
-                ft.Container(
-                    ft.Icon(
-                        theme.CATEGORY_ICON[other.category],
-                        size=44 if details else 72,
-                        color=theme.SURFACE,
-                    ),
-                    alignment=ft.Alignment.BOTTOM_RIGHT if details else ft.Alignment.CENTER,
-                    padding=12,
-                    expand=True,
-                ),
+                _hero(other),
                 ft.Row(
                     [
                         _tag(f"{match.review.score}% match"),
@@ -210,13 +205,14 @@ def _match_card(app: App, post: Post, match: Match) -> ft.Control:
                     top=12,
                 ),
             ],
+            fit=ft.StackFit.EXPAND,
             expand=True,
         ),
-        bgcolor=color,
-        height=110 if details else None,
+        height=130 if details else None,
         expand=not details,
     )
     summary = [
+        side_label(other),
         text(other.title, 18, bold=True),
         text(f"{other.author} · {constraints_line(other)}", 12, theme.MUTED),
         text(match.review.summary, 14, bold=True),
@@ -228,11 +224,13 @@ def _match_card(app: App, post: Post, match: Match) -> ft.Control:
             *(gap(line) for line in match.review.gaps),
         ]
     else:
-        summary += [clipped(other.text, 2, size=14), text("Tap for details", 12, theme.CHAT)]
+        if other.side is Side.OFFER:  # the words of a search are already in large above
+            summary.append(clipped(other.text, 2, size=14))
+        summary.append(text("Tap for details", 12, theme.CHAT))
     return ft.Container(
         ft.Column(
             [
-                picture,
+                top,
                 ft.Container(
                     ft.Column(summary, spacing=6, scroll=ft.ScrollMode.AUTO if details else None),
                     padding=16,
@@ -248,6 +246,26 @@ def _match_card(app: App, post: Post, match: Match) -> ft.Control:
         clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         expand=True,
         on_click=app.toggle_details,
+    )
+
+
+def _hero(post: Post) -> ft.Control:
+    """An offer is shown by its picture, a search by the words of the person."""
+    if post.side is Side.OFFER:
+        return photo(post)
+    color = theme.CATEGORY_COLOR[post.category]
+    return ft.Container(
+        ft.Column(
+            [
+                ft.Icon(theme.SIDE_ICON[Side.SEARCH], size=36, color=color),
+                clipped(f"“{post.text}”", 7, size=20, color=color, bold=True),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            spacing=12,
+            scroll=ft.ScrollMode.HIDDEN,
+        ),
+        bgcolor=ft.Colors.with_opacity(0.12, color),
+        padding=ft.Padding.only(left=20, right=20, top=48, bottom=12),
     )
 
 
@@ -279,10 +297,7 @@ def _match_list(app: App, post: Post, matches: list[Match], title: str, detail: 
         return ft.Container(
             ft.Row(
                 [
-                    ft.Icon(
-                        theme.CATEGORY_ICON[other.category],
-                        color=theme.CATEGORY_COLOR[other.category],
-                    ),
+                    thumbnail(other, 56),
                     ft.Column(
                         [
                             clipped(other.title, 1, size=14, bold=True),

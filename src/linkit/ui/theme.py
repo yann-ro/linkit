@@ -36,4 +36,5 @@ CATEGORY_ICON = {
     Category.VOLUNTEERING: ft.Icons.AGRICULTURE,
     Category.JOB: ft.Icons.WORK,
 }
-SIDE_LABEL = {Side.SEARCH: "Search", Side.OFFER: "Offer"}
+SIDE_LABEL = {Side.SEARCH: "Looking for", Side.OFFER: "Offer"}
+SIDE_ICON = {Side.SEARCH: ft.Icons.SEARCH, Side.OFFER: ft.Icons.SELL_OUTLINED}

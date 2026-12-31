@@ -14,6 +14,8 @@ second-hand gear, boat crossings, tutoring, volunteering, small jobs):
 ## What the demonstrator shows
 
 - The phone screens of the mock-ups: Search / Propose / Profile, then Discover / Saved / Messages.
+- Offers come with a picture, searches with the words of the person. You can add your own photo to
+  an offer; it stays in your browser.
 - Next to the phone, what the engine really did for the open post: who was dropped, where and why.
 - Both sides of a match: the Profile tab lets you become any of the fictional people.
 - First ideas of the "advanced mode": which constraint to relax, and a warning after 3 refusals.
@@ -39,6 +41,7 @@ src/linkit/domain/     posts, matches, places, periods
 src/linkit/matching/   the engine, one file per step
 src/linkit/marketplace.py   use cases: publish, decide, send, advise
 src/linkit/demo.py     fictional data
+src/assets/offers/     pictures of the demo offers, drawn for this project
 src/linkit/ui/         Flet screens, the only code that knows about Flet
 ```
 

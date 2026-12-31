@@ -21,9 +21,10 @@ def _search(
 
 
 def _offer(
-    id: str, author: str, category: Category, title: str, text: str, *wishes: str, **c
+    id: str, author: str, category: Category, title: str, text: str, *wishes: str, photo: str, **c
 ) -> Post:
-    return Post(id, author, Side.OFFER, category, title, text, Constraints(**c), wishes)
+    photo = f"offers/{photo}.svg"
+    return Post(id, author, Side.OFFER, category, title, text, Constraints(**c), wishes, photo)
 
 
 def _posts() -> list[Post]:
@@ -76,6 +77,7 @@ def _posts() -> list[Post]:
             "Maths tutor",
             "Engineer giving maths and physics lessons, middle school to high school. Patient, "
             "at home or by video call.",
+            photo="maths",
             place="Paris",
             radius_km=15,
             remote=True,
@@ -87,6 +89,7 @@ def _posts() -> list[Post]:
             gear,
             "City bike",
             "Solid city bike with lights and lock, serviced this year.",
+            photo="bike",
             place="Paris",
             radius_km=10,
             price=120,
@@ -98,6 +101,7 @@ def _posts() -> list[Post]:
             housing,
             "Furnished room near Bastille",
             "Quiet furnished room in a shared flat, sublet while I am abroad.",
+            photo="room-bastille",
             place="Paris",
             price=520,
             **period(1, 2),
@@ -109,6 +113,7 @@ def _posts() -> list[Post]:
             "Studio in Montreuil",
             "Small furnished studio, 5 minutes from metro line 9.",
             "non smoker",
+            photo="studio-montreuil",
             place="Montreuil",
             price=490,
             **period(0, 3),
@@ -119,6 +124,7 @@ def _posts() -> list[Post]:
             housing,
             "Flat share, Paris 11",
             "Room in a lively flat share, furnished, two flatmates.",
+            photo="flat-share",
             place="Paris",
             price=450,
             **period(2, 6),
@@ -129,6 +135,7 @@ def _posts() -> list[Post]:
             housing,
             "Loft in the Marais",
             "Furnished and quiet apartment, sublet by the month.",
+            photo="loft",
             place="Paris",
             price=1400,
             **period(0, 4),
@@ -139,6 +146,7 @@ def _posts() -> list[Post]:
             housing,
             "Room in Versailles",
             "Quiet furnished room with a garden, near the train to Paris.",
+            photo="room-garden",
             place="Versailles",
             radius_km=0,
             price=480,
@@ -150,6 +158,7 @@ def _posts() -> list[Post]:
             housing,
             "Summer studio",
             "Furnished studio, quiet street, available for the season only.",
+            photo="studio-summer",
             place="Paris",
             price=530,
             **period(7, 8),
@@ -161,6 +170,7 @@ def _posts() -> list[Post]:
             gear,
             "Kitesurf wing 7 m²",
             "Recent kitesurf wing, used twice. Comes with its pump. Can be shipped.",
+            photo="kite-7",
             place="Marseille",
             remote=True,
             price=650,
@@ -171,6 +181,7 @@ def _posts() -> list[Post]:
             gear,
             "Kite 9 m², last season",
             "Kite wing with one small repair, bag and pump included.",
+            photo="kite-9",
             place="La Rochelle",
             radius_km=150,
             price=480,
@@ -181,6 +192,7 @@ def _posts() -> list[Post]:
             gear,
             "Complete kitesurf set",
             "Kitesurf wing, bar and board. I would rather sell everything together.",
+            photo="kite-set",
             place="Montpellier",
             remote=True,
             price=700,
@@ -191,6 +203,7 @@ def _posts() -> list[Post]:
             gear,
             "New kitesurf wing",
             "Brand new kitesurf wing with pump, never opened.",
+            photo="kite-new",
             place="Nantes",
             price=900,
         ),
@@ -200,6 +213,7 @@ def _posts() -> list[Post]:
             gear,
             "Kitesurf wing 12 m²",
             "Light wind kitesurf wing. Pick-up only.",
+            photo="kite-12",
             place="Lisbon",
             price=400,
         ),
@@ -209,6 +223,7 @@ def _posts() -> list[Post]:
             gear,
             "Two-person tent",
             "Hiking tent, waterproof, used for one summer.",
+            photo="tent",
             place="Nantes",
             price=90,
         ),
@@ -263,6 +278,7 @@ def _posts() -> list[Post]:
             "Help on an organic farm",
             "Bed and meals in exchange for a few hours of gardening a day.",
             "motivated",
+            photo="farm",
             place="Bordeaux",
             **period(2, 7),
         ),
@@ -282,6 +298,7 @@ def _posts() -> list[Post]:
             job,
             "Weekend waiter",
             "Café looking for someone to serve on Saturdays and Sundays.",
+            photo="cafe",
             place="Lyon",
             **period(0, 6),
         ),
@@ -317,6 +334,7 @@ def nina_crossing() -> Post:
         "Sailing from the Canary Islands to Martinique on a 12 m sailboat. Beginner welcome, "
         "we share the food costs.",
         "motivated",
+        photo="sailboat",
         place="Las Palmas",
         radius_km=0,
         price=400,

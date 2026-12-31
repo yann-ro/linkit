@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<rect x="0" y="0" width="400" height="400" rx="0" fill="#F7EBDD"/>
+<rect x="50" y="110" width="300" height="190" rx="4" fill="#6E4B32"/>
+<rect x="75" y="180" width="110" height="100" rx="3" fill="#FBE3A6"/>
+<rect x="225" y="180" width="95" height="120" rx="3" fill="#3F2A1B"/>
+<rect x="237" y="192" width="71" height="60" rx="3" fill="#FBE3A6"/>
+<path d="M40 120 H80 V165 A20 16 0 0 1 40 165Z" fill="#CC0000"/>
+<path d="M80 120 H120 V165 A20 16 0 0 1 80 165Z" fill="#FFFFFF"/>
+<path d="M120 120 H160 V165 A20 16 0 0 1 120 165Z" fill="#CC0000"/>
+<path d="M160 120 H200 V165 A20 16 0 0 1 160 165Z" fill="#FFFFFF"/>
+<path d="M200 120 H240 V165 A20 16 0 0 1 200 165Z" fill="#CC0000"/>
+<path d="M240 120 H280 V165 A20 16 0 0 1 240 165Z" fill="#FFFFFF"/>
+<path d="M280 120 H320 V165 A20 16 0 0 1 280 165Z" fill="#CC0000"/>
+<path d="M320 120 H360 V165 A20 16 0 0 1 320 165Z" fill="#FFFFFF"/>
+<rect x="110" y="72" width="180" height="38" rx="6" fill="#23303B"/>
+<text x="200" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#FFFFFF">Café</text>
+<rect x="0" y="300" width="400" height="100" rx="0" fill="#C9B79C"/>
+<ellipse cx="130" cy="300" rx="52" ry="9" fill="#FFFFFF"/>
+<path d="M130 305 V360 M105 362 H155" fill="none" stroke="#23303B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="117" y="277" width="24" height="18" rx="5" fill="#FFFFFF"/>
+<path d="M141 281 q12 4 0 10" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import flet as ft
 
-from ..domain.models import Post
+from ..domain.models import Post, Side
 from . import theme
 
 
@@ -97,6 +97,55 @@ def round_button(icon: ft.IconData, color: str, tooltip: str, on_click: Callable
         icon_size=26,
         tooltip=tooltip,
         on_click=on_click,
+    )
+
+
+def photo(post: Post, **props) -> ft.Control:
+    """The picture of an offer, or its category when the author gave none."""
+    fallback = ft.Container(
+        ft.Icon(theme.CATEGORY_ICON[post.category], color=theme.SURFACE, size=28),
+        bgcolor=theme.CATEGORY_COLOR[post.category],
+        alignment=ft.Alignment.CENTER,
+        **props,
+    )
+    if post.photo is None:
+        return fallback
+    return ft.Image(
+        post.photo,
+        fit=ft.BoxFit.COVER,
+        error_content=fallback,
+        gapless_playback=True,
+        semantics_label=post.title,
+        **props,
+    )
+
+
+def thumbnail(post: Post, size: int) -> ft.Control:
+    """Offers show their picture, searches a magnifying glass."""
+    if post.side is Side.OFFER:
+        content = photo(post, width=size, height=size)
+    else:
+        color = theme.CATEGORY_COLOR[post.category]
+        content = ft.Container(
+            ft.Icon(theme.SIDE_ICON[Side.SEARCH], color=color, size=size // 2),
+            width=size,
+            height=size,
+            alignment=ft.Alignment.CENTER,
+            bgcolor=ft.Colors.with_opacity(0.12, color),
+        )
+    return ft.Container(content, border_radius=10, clip_behavior=ft.ClipBehavior.ANTI_ALIAS)
+
+
+def side_label(post: Post) -> ft.Row:
+    """Says whether a post is a search or an offer."""
+    color = theme.CATEGORY_COLOR[post.category]
+    return ft.Row(
+        [
+            ft.Icon(theme.SIDE_ICON[post.side], color=color, size=14),
+            text(theme.SIDE_LABEL[post.side], 12, color, bold=True),
+        ],
+        spacing=4,
+        tight=True,
     )
 
 

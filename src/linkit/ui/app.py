@@ -35,6 +35,7 @@ class App:
         self.market = demo.build_marketplace()
         self.state = State()
         self.wide = True
+        self.photo_picker = ft.FilePicker()
 
     def start(self) -> None:
         page = self.page
@@ -44,6 +45,7 @@ class App:
         page.bgcolor = theme.BACKDROP
         page.padding = 0
         page.on_resize = self._resized
+        page.services.append(self.photo_picker)
         self.wide = self._is_wide()
         self.render()
 

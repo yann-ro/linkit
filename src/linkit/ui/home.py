@@ -8,7 +8,17 @@ import flet as ft
 
 from ..domain.models import Decision, Post, Side
 from . import theme
-from .widgets import clipped, constraints_line, counter, empty, primary_button, tab_bar, text
+from .widgets import (
+    clipped,
+    constraints_line,
+    counter,
+    empty,
+    photo,
+    primary_button,
+    side_label,
+    tab_bar,
+    text,
+)
 
 if TYPE_CHECKING:
     from .app import App
@@ -99,27 +109,30 @@ def _post_card(app: App, post: Post) -> ft.Control:
         status = f"{others} saved"
     else:
         status = "Waiting for a match"
-    return ft.Container(
+    description = ft.Container(
         ft.Column(
             [
-                ft.Row(
-                    [
-                        ft.Icon(theme.CATEGORY_ICON[post.category], color=color, size=20),
-                        clipped(post.title, 1, size=16, bold=True, expand=True),
-                        counter(to_review),
-                    ],
-                    spacing=8,
-                ),
+                ft.Row([side_label(post), counter(to_review)], ft.MainAxisAlignment.SPACE_BETWEEN),
+                clipped(post.title, 1, size=16, bold=True),
                 clipped(post.text, 2, size=13),
                 text(constraints_line(post), 12, theme.MUTED),
                 text(status, 12, color, bold=True),
             ],
             spacing=6,
         ),
+        padding=12,
+    )
+    picture = [photo(post, height=150)] if post.side is Side.OFFER else []
+    return ft.Container(
+        ft.Column(
+            [*picture, description],
+            spacing=0,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        ),
         bgcolor=theme.SOFT,
         border=ft.Border.all(2, color),
         border_radius=16,
-        padding=12,
+        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         on_click=lambda: app.open_post(post),
     )
 

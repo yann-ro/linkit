@@ -58,6 +58,7 @@ class Post:
     text: str
     constraints: Constraints = field(default_factory=Constraints)
     wishes: tuple[str, ...] = ()  # nice to have: never excludes, only lowers the score
+    photo: str | bytes | None = None  # of an offer: path of an asset, or content of a picked file
 
 
 @dataclass(frozen=True)
