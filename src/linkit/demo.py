@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unicodedata import normalize
+
 from .domain.models import Category, Constraints, Decision, Post, Side
 from .domain.periods import period
 from .marketplace import Marketplace
@@ -12,6 +14,12 @@ SUBLET_SEARCH = "alex-sublet"
 KITE_SEARCH = "alex-kite"
 KITE_OFFER = "leo-wing"
 CROSSING_SEARCH = "alex-crossing"
+
+
+def avatar(user: str) -> str:
+    """Path of the portrait of a fictional person, whose name may have accents."""
+    ascii_name = normalize("NFD", user.lower()).encode("ascii", "ignore").decode()
+    return f"avatars/{ascii_name}.svg"
 
 
 def _search(

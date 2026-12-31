@@ -10,6 +10,8 @@ import flet as ft
 from ..domain.models import Decision, Match, Post, Side
 from . import theme
 from .widgets import (
+    author_line,
+    avatar,
     clipped,
     constraints_line,
     empty,
@@ -18,7 +20,6 @@ from .widgets import (
     notice,
     photo,
     round_button,
-    side_label,
     tab_bar,
     text,
     thumbnail,
@@ -212,9 +213,9 @@ def _match_card(app: App, post: Post, match: Match) -> ft.Control:
         expand=not details,
     )
     summary = [
-        side_label(other),
+        author_line(other),
         text(other.title, 18, bold=True),
-        text(f"{other.author} · {constraints_line(other)}", 12, theme.MUTED),
+        text(constraints_line(other), 12, theme.MUTED),
         text(match.review.summary, 14, bold=True),
     ]
     if details:
@@ -297,7 +298,14 @@ def _match_list(app: App, post: Post, matches: list[Match], title: str, detail: 
         return ft.Container(
             ft.Row(
                 [
-                    thumbnail(other, 56),
+                    ft.Stack(
+                        [
+                            thumbnail(other, 56),
+                            ft.Container(avatar(other.author, 28), right=0, bottom=0),
+                        ],
+                        width=64,
+                        height=62,
+                    ),
                     ft.Column(
                         [
                             clipped(other.title, 1, size=14, bold=True),
@@ -349,13 +357,14 @@ def _chat(app: App, post: Post, match: Match) -> ft.Control:
         mine = author == app.state.user
         return ft.Row(
             [
+                *([] if mine else [avatar(author, 28)]),
                 ft.Container(
                     text(content, 14, theme.SURFACE if mine else theme.INK),
                     bgcolor=theme.CHAT if mine else theme.SOFT,
                     border_radius=16,
                     padding=12,
                     width=min(270, 40 + 8 * len(content)),
-                )
+                ),
             ],
             alignment=ft.MainAxisAlignment.END if mine else ft.MainAxisAlignment.START,
         )
@@ -364,6 +373,7 @@ def _chat(app: App, post: Post, match: Match) -> ft.Control:
         [
             ft.Row(
                 [
+                    avatar(other.author, 36),
                     clipped(f"{other.author} · {other.title}", 1, size=14, bold=True, expand=True),
                     ft.TextButton(
                         f"Answer as {other.author}", on_click=lambda: app.answer_as_other(match)

@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 import flet as ft
 
+from .. import demo
 from ..domain.models import Post, Side
 from . import theme
 
@@ -136,16 +137,45 @@ def thumbnail(post: Post, size: int) -> ft.Control:
     return ft.Container(content, border_radius=10, clip_behavior=ft.ClipBehavior.ANTI_ALIAS)
 
 
-def side_label(post: Post) -> ft.Row:
-    """Says whether a post is a search or an offer."""
+def own_label(post: Post) -> ft.Row:
+    """Reminds the person that this post is their own, and of which kind."""
     color = theme.CATEGORY_COLOR[post.category]
     return ft.Row(
         [
             ft.Icon(theme.SIDE_ICON[post.side], color=color, size=14),
-            text(theme.SIDE_LABEL[post.side], 12, color, bold=True),
+            text(theme.OWN_LABEL[post.side], 12, color, bold=True),
         ],
         spacing=4,
         tight=True,
+    )
+
+
+def avatar(user: str, size: int) -> ft.Container:
+    return ft.Container(
+        ft.Image(
+            demo.avatar(user),
+            width=size,
+            height=size,
+            fit=ft.BoxFit.COVER,
+            error_content=text(user[0], size // 2, bold=True, text_align=ft.TextAlign.CENTER),
+            semantics_label=user,
+        ),
+        width=size,
+        height=size,
+        border_radius=size / 2,
+        bgcolor=theme.LINE,
+        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+    )
+
+
+def author_line(post: Post) -> ft.Row:
+    """The face and name of somebody else, and what they want."""
+    return ft.Row(
+        [
+            avatar(post.author, 44),
+            text(f"{post.author} {theme.OTHER_LABEL[post.side]}", 15, bold=True, expand=True),
+        ],
+        spacing=10,
     )
 
 

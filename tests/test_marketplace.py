@@ -119,3 +119,9 @@ def test_demo_offers_have_a_picture_and_searches_do_not():
             assert (assets / post.photo).is_file(), post.id
         else:
             assert post.photo is None, post.id
+
+
+def test_every_fictional_person_has_an_avatar():
+    assets = Path(__file__).parent.parent / "src" / "assets"
+    for user in [*demo.build_marketplace().users, demo.NINA]:
+        assert (assets / demo.avatar(user)).is_file(), user

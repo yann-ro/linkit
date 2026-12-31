@@ -9,13 +9,14 @@ import flet as ft
 from ..domain.models import Decision, Post, Side
 from . import theme
 from .widgets import (
+    avatar,
     clipped,
     constraints_line,
     counter,
     empty,
+    own_label,
     photo,
     primary_button,
-    side_label,
     tab_bar,
     text,
 )
@@ -112,7 +113,7 @@ def _post_card(app: App, post: Post) -> ft.Control:
     description = ft.Container(
         ft.Column(
             [
-                ft.Row([side_label(post), counter(to_review)], ft.MainAxisAlignment.SPACE_BETWEEN),
+                ft.Row([own_label(post), counter(to_review)], ft.MainAxisAlignment.SPACE_BETWEEN),
                 clipped(post.title, 1, size=16, bold=True),
                 clipped(post.text, 2, size=13),
                 text(constraints_line(post), 12, theme.MUTED),
@@ -144,9 +145,7 @@ def _profile(app: App) -> ft.Control:
         return ft.Container(
             ft.Row(
                 [
-                    ft.CircleAvatar(
-                        content=text(user[0], 14, bold=True), bgcolor=theme.LINE, radius=18
-                    ),
+                    avatar(user, 40),
                     ft.Column(
                         [
                             text(user, 14, bold=True),
